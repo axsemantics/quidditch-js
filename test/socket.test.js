@@ -159,6 +159,18 @@ describe('Quidditch Client', () => {
 		})
 	})
 
+	it('should reject pending calls when the connection drops', (done) => {
+		const start = Date.now()
+		client.call('generic:invalid', {number: null}, {timeout: 1000}).then(() => {
+			done('should not succeed')
+		}).catch((error) => {
+			expect(error.message).to.match(/^connection closed/)
+			expect(Date.now() - start).to.be.below(1000)
+			client.once('joined', () => done())
+		})
+		setTimeout(() => server.killAll(), 50)
+	}).timeout(2000)
+
 	it('should send a delta and handle the ack', (done) => {
 		const channel = 'test:1234'
 		client.sendDelta(channel, new Delta([{insert: 'Hello World'}])).then(() => done())

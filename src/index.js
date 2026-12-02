@@ -175,6 +175,11 @@ class QuidditchClient extends EventEmitter {
 
 		this._socket.addEventListener('close', (event) => {
 			this.socketState = 'closed'
+			// a reconnect starts with a fresh request map, so nothing could ever settle these
+			for (const id of Object.keys(this._openRequests)) {
+				const req = this._popPendingRequest(id)
+				if (req) req.deferred.reject(new Error(`connection closed (${event.code}${event.reason ? ': ' + event.reason : ''})`))
+			}
 			for (const channelName of Object.keys(this._otChannels)) {
 				this._closeChannel(channelName)
 			}

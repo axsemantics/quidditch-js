@@ -29,6 +29,7 @@ class QuidditchClient extends EventEmitter {
 		}
 		this._config = Object.assign(defaultConfig, config)
 		this._url = url
+		this.maxMessageSize = null // announced by the server in `authenticated`
 		this._otChannels = {} // keyed by channel name: {deltaInFlight, buffer, rev}
 		this._currentView = null
 		this._createSocket()
@@ -55,7 +56,19 @@ class QuidditchClient extends EventEmitter {
 			id,
 			data
 		]
-		this._send(JSON.stringify(payload))
+		const raw = JSON.stringify(payload)
+		if (this.maxMessageSize) {
+			const size = new TextEncoder().encode(raw).length
+			if (size > this.maxMessageSize) {
+				// the server would close the connection (1009) instead of answering
+				const error = new Error(`message too big (${size} > ${this.maxMessageSize} bytes)`)
+				error.size = size
+				error.limit = this.maxMessageSize
+				this._popPendingRequest(id).deferred.reject(error)
+				return promise
+			}
+		}
+		this._send(raw)
 		setTimeout(() => {
 			if (this._openRequests[id]) {
 				this._timeoutedRequests[id] = true
@@ -315,7 +328,9 @@ class QuidditchClient extends EventEmitter {
 		this._pingState.latestPong = Date.now()
 	}
 
-	_handleAuthenticated () {
+	_handleAuthenticated (message) {
+		const info = message[1]
+		this.maxMessageSize = (info && info.max_message_size) || null
 		clearTimeout(this._authenticationTimeout)
 		this._authenticationTimeout = null
 		this._joinTimeout = setTimeout(() => {

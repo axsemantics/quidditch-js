@@ -398,6 +398,41 @@ describe('Quidditch Client', () => {
 		})
 	})
 
+	it('should reject a call above the announced max message size and keep the socket', (done) => {
+		server.maxMessageSize = 1000
+		const client = new QuidditchClient(WS_URL, {token: 'hunter2', reconnectDelay: 1})
+		client.once('closed', () => done('socket should stay open'))
+		client.once('joined', () => {
+			expect(client.maxMessageSize).to.equal(1000)
+			client.call('generic:increment', {number: 1, padding: 'x'.repeat(1000)}).then(() => {
+				done('should not succeed')
+			}).catch((error) => {
+				expect(error.message).to.match(/^message too big \(\d+ > 1000 bytes\)$/)
+				expect(error.limit).to.equal(1000)
+				expect(error.size).to.be.above(1000)
+				return client.call('generic:increment', {number: 1})
+			}).then((response) => {
+				expect(response.number).to.equal(2)
+				client.removeAllListeners('closed')
+				server.maxMessageSize = null
+				client.once('closed', () => setTimeout(done, 10))
+				client.close()
+			}).catch(done)
+		})
+	})
+
+	it('should not limit calls when no max message size is announced', (done) => {
+		const client = new QuidditchClient(WS_URL, {token: 'hunter2', reconnectDelay: 1})
+		client.once('joined', () => {
+			expect(client.maxMessageSize).to.equal(null)
+			client.call('generic:increment', {number: 1, padding: 'x'.repeat(1000)}).then((response) => {
+				expect(response.number).to.equal(2)
+				client.once('closed', () => setTimeout(done, 10))
+				client.close()
+			}).catch(done)
+		})
+	})
+
 	// it('should not accept random acks', (done) => {
 	// 	client.removeAllListeners('error')
 	// 	client.once('error', () => done())

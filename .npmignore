@@ -4,3 +4,5 @@ examples
 test
 rollup.*
 .eslintrc.js
+.nyc_output
+.serena

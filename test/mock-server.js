@@ -8,6 +8,7 @@ const mock = {
 	server: null,
 	drop: false,
 	failJoin: false,
+	maxMessageSize: null,
 	otChannels: {},
 	messages: [],
 	pings: 0,
@@ -72,7 +73,7 @@ const mock = {
 	},
 	handleAuth (socket, message) {
 		if (mock.silence) return
-		socket.send(JSON.stringify(['authenticated']))
+		socket.send(JSON.stringify(mock.maxMessageSize ? ['authenticated', {max_message_size: mock.maxMessageSize}] : ['authenticated']))
 		if (mock.joinSilence) return
 		expect(message[1]).to.contain.all.keys('token')
 		let response

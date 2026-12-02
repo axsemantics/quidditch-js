@@ -11,5 +11,5 @@ export default {
 			babelHelpers: 'bundled'
 		})
 	],
-	external: ['events', 'fast-diff', 'deep-equal', 'lodash/cloneDeep', 'lodash/isEqual', 'lodash/cloneDeepWith', 'lodash/isEqualWith']
+	external: ['events', 'fast-diff', 'lodash/cloneDeep', 'lodash/isEqual', 'lodash/cloneDeepWith', 'lodash/isEqualWith']
 }

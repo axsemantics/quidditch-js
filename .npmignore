@@ -6,3 +6,5 @@ rollup.*
 .eslintrc.js
 .nyc_output
 .serena
+eslint.config.mjs
+.nvmrc

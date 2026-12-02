@@ -1,9 +1,7 @@
 /* global describe, before, it */
 
 const chai = require('chai')
-const sinonChai = require('sinon-chai')
 const expect = chai.expect
-chai.use(sinonChai)
 
 const { Delta, DeltaString } = require('../../dist/quidditch.js')
 

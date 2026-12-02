@@ -17,9 +17,7 @@ export default {
 		}),
 		node(),
 		resolve({
-			browser: true,
-			jsnext: true,
-			main: true
+			browser: true
 		}),
 		commonjs({
 			include: 'node_modules/**'

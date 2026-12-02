@@ -1,7 +1,8 @@
 {
 	"presets": [
 		[
-			"@babel/env", {
+			"@babel/env",
+			{
 				"modules": false,
 				"loose": true,
 				"targets": {
@@ -10,14 +11,11 @@
 			}
 		]
 	],
-	"plugins": [
-		["@babel/plugin-proposal-optional-chaining", { "loose": false }],
-		["@babel/plugin-proposal-nullish-coalescing-operator", { "loose": false }],
-		"@babel/plugin-proposal-json-strings"
-	],
 	"env": {
 		"test": {
-			"plugins": [ "istanbul" ]
+			"plugins": [
+				"istanbul"
+			]
 		}
 	}
 }
